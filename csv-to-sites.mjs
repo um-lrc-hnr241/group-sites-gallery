@@ -9,8 +9,8 @@
 // case-insensitive):
 //   group_name (or name)   shown under each tile; falls back to group_id, then repo_name
 //   site_url   (or url)    the site's address; if blank, built from repo_owner + repo_name.
-//                          Sites on hosts that refuse embedding (see NO_EMBED_HOSTS) get a
-//                          placeholder tile instead of a live preview.
+//                          Sites on hosts that refuse embedding (see NO_EMBED_HOSTS) show
+//                          screenshots/<group_id>.jpg if it exists, else a placeholder tile.
 //   repo_owner, repo_name  only needed when site_url is blank
 //   status                 any value other than "active" shows as a badge
 //   site_visibility_applied / site_visibility
@@ -18,7 +18,7 @@
 //                          instead of a live preview (default: public)
 // This mirrors what the Build Gallery Page node in n8n/group-sites-gallery.json does.
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -62,6 +62,15 @@ const NO_EMBED_HOSTS = [
   [/^claude\.ai$/i, 'Claude Artifacts'],
   [/^sites\.google\.com$/i, 'Google Sites'],
 ];
+// A saved screenshot (screenshots/<group_id>.jpg, made with
+// capture-screenshot.mjs) stands in for a site that can't be embedded.
+const HERE = dirname(fileURLToPath(import.meta.url));
+function screenshotFor(row, name) {
+  const slug = (row.group_id || name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const rel = 'screenshots/' + slug + '.jpg';
+  return slug && existsSync(join(HERE, rel)) ? rel : undefined;
+}
+
 function noEmbedHost(url) {
   const host = new URL(url).hostname;
   const hit = NO_EMBED_HOSTS.find(([re]) => re.test(host));
@@ -91,6 +100,7 @@ body.forEach((cells, i) => {
     visibility,
     restricted: visibility !== 'public',
     ...(noEmbedHost(url) ? { noEmbed: noEmbedHost(url) } : {}),
+    ...(noEmbedHost(url) && screenshotFor(row, name) ? { screenshot: screenshotFor(row, name) } : {}),
   });
 });
 

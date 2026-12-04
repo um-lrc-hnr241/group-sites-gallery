@@ -26,7 +26,8 @@
     "status": "active",
     "visibility": "public",
     "restricted": false,
-    "noEmbed": "Claude Artifacts"
+    "noEmbed": "Claude Artifacts",
+    "screenshot": "screenshots/arnold.jpg"
   },
   {
     "name": "Bernard",
@@ -104,7 +105,8 @@
     "status": "active",
     "visibility": "public",
     "restricted": false,
-    "noEmbed": "Google Sites"
+    "noEmbed": "Google Sites",
+    "screenshot": "screenshots/juliet.jpg"
   },
   {
     "name": "Lawrence",

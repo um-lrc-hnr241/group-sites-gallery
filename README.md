@@ -12,6 +12,7 @@ keep it up.
 | `index.html` | The gallery page. It loads `sites.json` from the same folder. |
 | `sites.json` | The list of sites. Generate it with the script below rather than editing it by hand. |
 | `csv-to-sites.mjs` | Turns a CSV of groups into `sites.json` (Node 18+, no dependencies). |
+| `screenshots/`, `capture-screenshot.mjs` | Saved screenshots for sites that can't be shown live, and a script to take them. See below. |
 | `.github/workflows/sync-forks.yml`, `.github/forks-to-sync.txt` | Keep org copies of student-owned sites in sync. See below. |
 
 ## Updating the site list
@@ -56,11 +57,25 @@ then open <http://localhost:8000>.
   which GitHub won't show inside another page. Those sites get a placeholder
   tile with an **Open** link and are skipped in the slideshow.
 - **Sites that refuse framing:** Claude Artifacts (`claude.ai`) and Google
-  Sites (`sites.google.com`) won't let other pages show them, so those sites get
-  a placeholder tile naming the host, with an **Open** link, and are skipped in
-  the slideshow. `csv-to-sites.mjs` marks them automatically; add other hosts
-  to `NO_EMBED_HOSTS` in that script. Any other site that refuses framing shows
-  a blank tile. Ordinary `*.github.io` Pages sites allow it.
+  Sites (`sites.google.com`) won't let other pages show them. For those, the
+  gallery shows a saved screenshot, `screenshots/<group_id>.jpg`, in the tile
+  and the slideshow, labelled with the host and linking to the live site. A
+  site with no screenshot gets a text placeholder and is skipped in the
+  slideshow. `csv-to-sites.mjs` marks these sites and picks up their
+  screenshots automatically; add other hosts to `NO_EMBED_HOSTS` in that
+  script. Any other site that refuses framing shows a blank tile. Ordinary
+  `*.github.io` Pages sites allow it.
+
+  Screenshots don't update on their own. To retake one:
+
+  ```bash
+  node capture-screenshot.mjs <site url> screenshots/<group_id>.jpg
+  ```
+
+  Then check the image and commit it. claude.ai shows headless Chrome a
+  "verify you are human" page, so take Claude Artifact screenshots by hand: open
+  the artifact in a browser window about 1280×800, screenshot it, and save it as
+  `screenshots/<group_id>.jpg`.
 - **Sound:** thumbnails are always silent. Each one runs isolated from the
   gallery, so it can't pick up a site's saved "music on" setting or the clicks
   you make in the gallery, and autoplay is switched off for it. A site's audio

@@ -41,6 +41,11 @@
   #progress i.paused { animation-play-state: paused; }
   @keyframes fill { from { width: 0; } to { width: 100%; } }
   #show iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+  .frame img.shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  #show .shotview { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; gap: 8px; padding: 12px; }
+  #show .shotview img { max-width: 100%; max-height: 100%; border: 1px solid var(--line); }
+  #show .shotnote { color: var(--muted); }
+  #show .shotnote a { color: var(--accent); }
 </style>
 </head>
 <body>
@@ -107,7 +112,17 @@
     SITES.forEach(function (s) {
       var tile = el('figure', 'tile');
       var frame;
-      if (s.noEmbed) {
+      if (s.noEmbed && s.screenshot) {
+        // A saved screenshot stands in for hosts that refuse to be embedded.
+        frame = el('div', 'frame');
+        frame.title = 'View ' + s.name + ' full size (screenshot)';
+        var img = el('img', 'shot');
+        img.src = s.screenshot;
+        img.alt = 'Screenshot of ' + s.name + '\u2019s site';
+        img.loading = 'lazy';
+        frame.appendChild(img);
+        frame.addEventListener('click', function () { open(playable.indexOf(s), true); });
+      } else if (s.noEmbed) {
         frame = el('div', 'frame blocked', 'Hosted on ' + s.noEmbed + ', which doesn\u2019t allow previews inside other pages. Use Open to view it in its own tab.');
       } else if (s.restricted) {
         frame = el('div', 'frame blocked', 'Restricted site (' + s.visibility + ') — needs a GitHub sign-in, so it can only be opened in its own tab.');
@@ -167,8 +182,25 @@
 
   // Each site gets a brand-new iframe, and the previous one is removed, so the
   // site being left is torn down completely and any audio it was playing stops.
-  function loadShowFrame(url) {
-    var f = document.createElement('iframe');
+  function loadShowFrame(url, site) {
+    var f;
+    if (site && site.screenshot) {
+      f = el('div', 'shotview');
+      f.id = 'showFrame';
+      var img = el('img');
+      img.src = site.screenshot;
+      img.alt = 'Screenshot of ' + site.name + '\u2019s site';
+      var note = el('p', 'shotnote', 'Screenshot. This site is on ' + site.noEmbed + ', which can\u2019t be shown live here. ');
+      var a = el('a', '', 'Open the live site');
+      a.href = site.url; a.target = '_blank'; a.rel = 'noopener';
+      note.appendChild(a);
+      f.appendChild(img);
+      f.appendChild(note);
+      showFrame.replaceWith(f);
+      showFrame = f;
+      return;
+    }
+    f = document.createElement('iframe');
     f.id = 'showFrame';
     f.setAttribute('sandbox', SHOW_SANDBOX);
     f.setAttribute('allow', SHOW_ALLOW);
@@ -181,7 +213,7 @@
   function go(i) {
     current = (i + playable.length) % playable.length;
     var s = playable[current];
-    loadShowFrame(s.url);
+    loadShowFrame(s.url, s);
     var t = document.getElementById('showTitle');
     t.textContent = s.name; t.href = s.url;
     document.getElementById('showPos').textContent = (current + 1) + ' / ' + playable.length;
@@ -226,7 +258,7 @@
 
   function init(list) {
     SITES = Array.isArray(list) ? list : [];
-    playable = SITES.filter(function (s) { return !s.restricted && !s.noEmbed; });
+    playable = SITES.filter(function (s) { return !s.restricted && (!s.noEmbed || s.screenshot); });
     document.getElementById('start').disabled = !playable.length;
     document.getElementById('count').textContent = SITES.length + (SITES.length === 1 ? ' site' : ' sites') +
       (playable.length < SITES.length ? ' (' + (SITES.length - playable.length) + ' open in a new tab only)' : '');
