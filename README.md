@@ -55,9 +55,12 @@ then open <http://localhost:8000>.
 - **Restricted sites:** a `private` or `internal` site needs a GitHub sign-in,
   which GitHub won't show inside another page. Those sites get a placeholder
   tile with an **Open** link and are skipped in the slideshow.
-- **Sites that refuse framing:** a site that sends `X-Frame-Options` or a
-  `frame-ancestors` CSP shows a blank tile. Ordinary `*.github.io` Pages sites
-  don't send either header.
+- **Sites that refuse framing:** Claude Artifacts (`claude.ai`) and Google
+  Sites (`sites.google.com`) won't let other pages show them, so those sites get
+  a placeholder tile naming the host, with an **Open** link, and are skipped in
+  the slideshow. `csv-to-sites.mjs` marks them automatically; add other hosts
+  to `NO_EMBED_HOSTS` in that script. Any other site that refuses framing shows
+  a blank tile. Ordinary `*.github.io` Pages sites allow it.
 - **Who can see it:** a public Pages site is visible to anyone who has the URL,
   which is the same exposure the unauthenticated n8n webhook had. On GitHub
   Enterprise Cloud you can make the gallery's Pages site private instead.

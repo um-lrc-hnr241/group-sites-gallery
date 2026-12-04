@@ -99,7 +99,9 @@
     SITES.forEach(function (s) {
       var tile = el('figure', 'tile');
       var frame;
-      if (s.restricted) {
+      if (s.noEmbed) {
+        frame = el('div', 'frame blocked', 'Hosted on ' + s.noEmbed + ', which doesn\u2019t allow previews inside other pages. Use Open to view it in its own tab.');
+      } else if (s.restricted) {
         frame = el('div', 'frame blocked', 'Restricted site (' + s.visibility + ') — needs a GitHub sign-in, so it can only be opened in its own tab.');
       } else {
         frame = el('div', 'frame');
@@ -119,6 +121,7 @@
       cap.appendChild(el('span', 'name', s.name));
       if (s.status && s.status !== 'active') cap.appendChild(el('span', 'badge', s.status));
       if (s.visibility && s.visibility !== 'public') cap.appendChild(el('span', 'badge', s.visibility));
+      if (s.noEmbed) cap.appendChild(el('span', 'badge', s.noEmbed));
       var a = el('a', '', 'Open');
       a.href = s.url; a.target = '_blank'; a.rel = 'noopener';
       cap.appendChild(a);
@@ -201,10 +204,10 @@
 
   function init(list) {
     SITES = Array.isArray(list) ? list : [];
-    playable = SITES.filter(function (s) { return !s.restricted; });
+    playable = SITES.filter(function (s) { return !s.restricted && !s.noEmbed; });
     document.getElementById('start').disabled = !playable.length;
     document.getElementById('count').textContent = SITES.length + (SITES.length === 1 ? ' site' : ' sites') +
-      (playable.length < SITES.length ? ' (' + (SITES.length - playable.length) + ' restricted)' : '');
+      (playable.length < SITES.length ? ' (' + (SITES.length - playable.length) + ' open in a new tab only)' : '');
     buildGrid();
   }
 

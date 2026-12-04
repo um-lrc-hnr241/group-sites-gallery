@@ -8,7 +8,9 @@
 // smaller that has the columns you need. Recognised columns (header names,
 // case-insensitive):
 //   group_name (or name)   shown under each tile; falls back to group_id, then repo_name
-//   site_url   (or url)    the site's address; if blank, built from repo_owner + repo_name
+//   site_url   (or url)    the site's address; if blank, built from repo_owner + repo_name.
+//                          Sites on hosts that refuse embedding (see NO_EMBED_HOSTS) get a
+//                          placeholder tile instead of a live preview.
 //   repo_owner, repo_name  only needed when site_url is blank
 //   status                 any value other than "active" shows as a badge
 //   site_visibility_applied / site_visibility
@@ -53,6 +55,19 @@ if (!header) {
   console.error(input + ' is empty.');
   process.exit(1);
 }
+// Hosts that refuse to be shown inside another page (X-Frame-Options or a
+// frame-ancestors CSP). Their sites get a placeholder tile with an Open link,
+// labelled with the name given here, and are left out of the slideshow.
+const NO_EMBED_HOSTS = [
+  [/^claude\.ai$/i, 'Claude Artifacts'],
+  [/^sites\.google\.com$/i, 'Google Sites'],
+];
+function noEmbedHost(url) {
+  const host = new URL(url).hostname;
+  const hit = NO_EMBED_HOSTS.find(([re]) => re.test(host));
+  return hit ? hit[1] : undefined;
+}
+
 const keys = header.map((h) => h.trim().toLowerCase());
 const norm = (v) => String(v || '').trim();
 
@@ -75,6 +90,7 @@ body.forEach((cells, i) => {
     status: (row.status || '').toLowerCase(),
     visibility,
     restricted: visibility !== 'public',
+    ...(noEmbedHost(url) ? { noEmbed: noEmbedHost(url) } : {}),
   });
 });
 
