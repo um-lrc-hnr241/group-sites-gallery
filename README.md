@@ -61,6 +61,12 @@ then open <http://localhost:8000>.
   the slideshow. `csv-to-sites.mjs` marks them automatically; add other hosts
   to `NO_EMBED_HOSTS` in that script. Any other site that refuses framing shows
   a blank tile. Ordinary `*.github.io` Pages sites allow it.
+- **Sound:** thumbnails are always silent. Each one runs isolated from the
+  gallery, so it can't pick up a site's saved "music on" setting or the clicks
+  you make in the gallery, and autoplay is switched off for it. A site's audio
+  only plays in its single-site view (clicking a tile, or the slideshow), and
+  it stops as soon as you move to another site or close the view, because the
+  site's page is removed each time.
 - **Who can see it:** a public Pages site is visible to anyone who has the URL,
   which is the same exposure the unauthenticated n8n webhook had. On GitHub
   Enterprise Cloud you can make the gallery's Pages site private instead.
