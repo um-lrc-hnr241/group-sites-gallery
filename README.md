@@ -12,6 +12,7 @@ keep it up.
 | `index.html` | The gallery page. It loads `sites.json` from the same folder. |
 | `sites.json` | The list of sites. Generate it with the script below rather than editing it by hand. |
 | `csv-to-sites.mjs` | Turns a CSV of groups into `sites.json` (Node 18+, no dependencies). |
+| `.github/workflows/sync-forks.yml`, `.github/forks-to-sync.txt` | Keep org copies of student-owned sites in sync. See below. |
 
 ## Updating the site list
 
@@ -60,6 +61,50 @@ then open <http://localhost:8000>.
 - **Who can see it:** a public Pages site is visible to anyone who has the URL,
   which is the same exposure the unauthenticated n8n webhook had. On GitHub
   Enterprise Cloud you can make the gallery's Pages site private instead.
+
+## Keeping mirrored sites in sync
+
+A few groups moved their site to a repo in a student's own GitHub account. For
+those, the org repo (for example `um-lrc-hnr241/2026-fall-dolores`) was
+replaced by a GitHub **fork** of the student's repo, so the org address keeps
+working. The original org repo is kept under a `-original` name.
+
+The **Sync forks** workflow (`.github/workflows/sync-forks.yml`) runs every 4
+hours. It fast-forwards each repo listed in `.github/forks-to-sync.txt` to
+match its upstream, and each sync is a normal push, so the org Pages site
+republishes. Run it by hand from **Actions → Sync forks → Run workflow**.
+
+**One-time setup: the `FORK_SYNC_TOKEN` secret**
+
+1. Create a fine-grained personal access token (**Settings → Developer
+   settings → Fine-grained tokens**) with:
+   - **Resource owner:** `um-lrc-hnr241` (the org may need to approve it)
+   - **Repository access:** only the repos in `forks-to-sync.txt`
+   - **Permissions:** Contents: Read and write. If a student's repo ever
+     changes files under `.github/workflows/`, also Workflows: Read and write.
+2. In this repo, go to **Settings → Secrets and variables → Actions → New
+   repository secret**, name it `FORK_SYNC_TOKEN`, and paste the token.
+3. Run the workflow once by hand to check it.
+
+**Adding another mirrored group**
+
+1. Rename the group's org repo to `<name>-original`, fork the student's repo
+   into the org under the old name, and turn on Pages for the fork (`main`,
+   `/ (root)`).
+2. Add the fork to `forks-to-sync.txt`, and give the token access to it.
+3. In the registry sheet, set the group's `status` to `mirrored`, so the
+   builder bot stops committing to the org copy.
+
+**When a sync fails**
+
+A failed run means a fork has commits its upstream doesn't (usually something
+committed straight to the org copy), so it can't fast-forward. The run's
+summary names the repo. Look at the fork's commits, then either discard them
+(**Sync fork → Discard commits** on the repo page) or ask the group to bring
+them into their repo.
+
+GitHub turns off scheduled workflows in a repo with no commits for 60 days.
+If that happens, re-enable it on the Actions tab.
 
 ## Later semesters
 

@@ -1,0 +1,60 @@
+name: Sync forks
+
+# Keeps the org copies listed in .github/forks-to-sync.txt up to date with the
+# student repos they were forked from, so their org Pages sites follow along.
+on:
+  schedule:
+    - cron: '17 */4 * * *'   # every 4 hours
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-forks
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync each fork with its upstream
+        env:
+          # A token that can write to the listed repos. The built-in GITHUB_TOKEN
+          # can't reach other repos, and its pushes don't reliably rebuild Pages.
+          GH_TOKEN: ${{ secrets.FORK_SYNC_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::The FORK_SYNC_TOKEN secret isn't set. See README.md, 'Keeping mirrored sites in sync'."
+            exit 1
+          fi
+
+          failed=0
+          echo "| Repo | Result |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| --- | --- |" >> "$GITHUB_STEP_SUMMARY"
+
+          while IFS= read -r line || [ -n "$line" ]; do
+            repo="$(echo "${line%%#*}" | xargs)"
+            [ -z "$repo" ] && continue
+
+            branch="$(gh api "repos/$repo" --jq .default_branch 2>/dev/null)" || {
+              echo "::error::$repo: can't read the repo (does the token have access?)"
+              echo "| $repo | can't read repo |" >> "$GITHUB_STEP_SUMMARY"
+              failed=1; continue
+            }
+
+            # merge-upstream fast-forwards when the fork has no commits of its own,
+            # and returns 409 if the two have diverged; that should be looked at by
+            # hand rather than merged automatically.
+            if out="$(gh api -X POST "repos/$repo/merge-upstream" -f branch="$branch" --jq '.merge_type + ": " + .message' 2>&1)"; then
+              echo "$repo: $out"
+              echo "| $repo | $out |" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::error::$repo: $out"
+              echo "| $repo | FAILED: $out |" >> "$GITHUB_STEP_SUMMARY"
+              failed=1
+            fi
+          done < .github/forks-to-sync.txt
+
+          exit $failed
