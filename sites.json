@@ -131,10 +131,12 @@
   },
   {
     "name": "Man in Black",
-    "url": "https://um-lrc-hnr241.github.io/2026-fall-man-in-black/",
+    "url": "https://sites.google.com/umich.edu/mazeofwestworld",
     "status": "active",
     "visibility": "public",
-    "restricted": false
+    "restricted": false,
+    "noEmbed": "Google Sites",
+    "screenshot": "screenshots/man-in-black.jpg"
   },
   {
     "name": "Rebus",
