@@ -22,12 +22,10 @@
   },
   {
     "name": "Arnold",
-    "url": "https://claude.ai/artifact/ULMkEkNTHMZxZnNJ2fqAE8",
+    "url": "https://um-lrc-hnr241.github.io/2026-fall-arnold/",
     "status": "active",
     "visibility": "public",
-    "restricted": false,
-    "noEmbed": "Claude Artifacts",
-    "screenshot": "screenshots/arnold.jpg"
+    "restricted": false
   },
   {
     "name": "Bernard",
