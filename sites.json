@@ -191,9 +191,11 @@
   },
   {
     "name": "Wyatt",
-    "url": "https://um-lrc-hnr241.github.io/2026-fall-wyatt/",
+    "url": "https://claude.ai/artifact/XZzaAo8x7EMPrf67JDoFWz",
     "status": "active",
     "visibility": "public",
-    "restricted": false
+    "restricted": false,
+    "noEmbed": "Claude Artifacts",
+    "screenshot": "screenshots/wyatt.jpg"
   }
 ]
