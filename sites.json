@@ -49,7 +49,8 @@
     "status": "active",
     "visibility": "public",
     "restricted": false,
-    "noEmbed": "Google Sites"
+    "noEmbed": "Google Sites",
+    "screenshot": "screenshots/clementine.jpg"
   },
   {
     "name": "Delos",
